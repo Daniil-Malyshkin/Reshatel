@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf5ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Решатель">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Решатель — пошаговое решение математических задач.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('reshatel_theme_v1')||'system'}catch(e){}</script>
+  <link rel="stylesheet" href="styles.css?v=66">
+  <title>Решатель</title>
+</head>
+<body>
+  <section id="startupScreen" class="startup-screen" aria-label="Загрузка приложения">
+    <div class="startup-content">
+      <img class="startup-logo" src="icon.svg" alt="Логотип Решателя" width="88" height="88">
+      <div class="startup-name">Решатель</div>
+      <div class="startup-tagline">Математика понятна по шагам</div>
+      <div class="startup-loader"><span></span></div>
+      <div id="startupStatus" class="startup-status">Подготавливаем вычислитель…</div>
+      <button id="startupRetry" class="startup-retry" type="button" hidden>Повторить загрузку</button>
+      <button id="startupContinue" class="startup-continue" type="button" hidden>Открыть приложение без вычислителя</button>
+    </div>
+  </section>
+
+  <div id="keyboardBackdrop" class="keyboard-backdrop" hidden aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-copy">
+          <h1>Решатель</h1>
+          <p>Математика · Просто · Понятно</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="topEngineStatus" class="status"><i></i><span>Подготовка…</span></span>
+        <button id="installBtn" class="install-btn" type="button" hidden>Установить</button>
+        <button class="icon-button" type="button" data-open-settings aria-label="Открыть настройки" title="Настройки">⚙</button>
+      </div>
+    </header>
+
+    <nav class="primary-nav" aria-label="Основная навигация">
+      <button class="nav-pill active" type="button" data-nav="solve"><span class="nav-glyph" aria-hidden="true">▦</span>Решить</button>
+      <button class="nav-pill" type="button" data-nav="history"><span class="nav-glyph" aria-hidden="true">◷</span>История</button>
+    </nav>
+
+    <main id="top" class="main-content">
+      <section id="solvePage" class="page-view" data-page="solve" aria-label="Решение задач">
+        <div class="workspace-grid is-welcome">
+          <section class="input-column" aria-label="Ввод математической задачи">
+            <section class="input-card panel" aria-label="Ввод задачи">
+              <div class="input-card-head">
+                <div class="input-title"><span class="input-symbol" aria-hidden="true">⌨</span><label for="taskInput">ВВЕДИ ВЫРАЖЕНИЕ</label></div>
+                <button id="toggleKeyboardBtn" class="keyboard-toggle" type="button" aria-controls="mathKeyboard" aria-expanded="false"><span aria-hidden="true">▦</span><span>Клавиатура</span></button>
+              </div>
+              <div class="expression-shell">
+                <textarea id="taskInput" rows="1" maxlength="500" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="none" enterkeyhint="enter" aria-label="Поле ввода математической задачи" placeholder="Например: 2x + 3 = 11"></textarea>
+                <button class="clear-expression" type="button" id="clearExpressionBtn" aria-label="Очистить выражение">×</button>
+              </div>
+              <div id="powerEditor" class="power-editor" hidden role="group" aria-label="Ввод показателя степени">
+                <input id="powerValue" type="text" inputmode="text" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Показатель степени" placeholder="n">
+                <button id="powerApply" type="button" aria-label="Вставить степень">✓</button>
+              </div>
+
+              <section class="math-keyboard" aria-label="Математическая клавиатура" id="mathKeyboard" hidden>
+                <div class="keyboard-head">
+                  <div class="keyboard-tabs" role="tablist" aria-label="Раздел клавиатуры">
+                    <button type="button" class="keyboard-tab active" id="numbersTab" role="tab" aria-selected="true" aria-controls="numbersPanel" data-tab="numbers">123 <span>Числа</span></button>
+                    <button type="button" class="keyboard-tab" id="lettersTab" role="tab" aria-selected="false" aria-controls="lettersPanel" data-tab="letters">x y <span>Буквы</span></button>
+                    <button type="button" class="keyboard-tab" id="symbolsTab" role="tab" aria-selected="false" aria-controls="symbolsPanel" data-tab="symbols">≤ ≥ <span>Знаки</span></button>
+                    <button type="button" class="keyboard-tab" id="functionsTab" role="tab" aria-selected="false" aria-controls="functionsPanel" data-tab="functions">ƒ(x) <span>Функции</span></button>
+                  </div>
+                  <button id="hideKeyboardBtn" class="keyboard-hide" type="button" aria-label="Скрыть клавиатуру">⌄</button>
+                </div>
+                <div class="keyboard-page active" id="numbersPanel" role="tabpanel" aria-labelledby="numbersTab">
+                  <div class="keypad-main">
+                    <button type="button" class="math-key" data-insert="7">7</button><button type="button" class="math-key" data-insert="8">8</button><button type="button" class="math-key" data-insert="9">9</button><button type="button" class="math-key key-operator" data-insert="\div">÷</button><button type="button" class="math-key key-utility" data-action="backspace" aria-label="Удалить символ">⌫</button>
+                    <button type="button" class="math-key" data-insert="4">4</button><button type="button" class="math-key" data-insert="5">5</button><button type="button" class="math-key" data-insert="6">6</button><button type="button" class="math-key key-operator" data-insert="\times">×</button><button type="button" class="math-key key-bracket" data-insert="(">(</button>
+                    <button type="button" class="math-key" data-insert="1">1</button><button type="button" class="math-key" data-insert="2">2</button><button type="button" class="math-key" data-insert="3">3</button><button type="button" class="math-key key-operator" data-insert="-">−</button><button type="button" class="math-key key-bracket" data-insert=")">)</button>
+                    <button type="button" class="math-key" data-insert="0">0</button><button type="button" class="math-key" data-insert=".">.</button><button type="button" class="math-key key-variable" data-insert="x">x</button><button type="button" class="math-key key-operator" data-insert="+">+</button><button type="button" class="math-key key-operator" data-insert="=">=</button>
+                  </div>
+                  <div class="keyboard-functions">
+                    <button type="button" class="math-key function-key" data-insert="\sqrt{#@}" aria-label="Квадратный корень">√</button>
+                    <button type="button" class="math-key function-key" data-insert="\pi" aria-label="Число пи">π</button>
+                    <button type="button" class="math-key function-key" data-insert="\sin(#@)">sin</button>
+                    <button type="button" class="math-key function-key" data-insert="\cos(#@)">cos</button>
+                    <button type="button" class="math-key function-key" data-insert="\tan(#@)">tg</button>
+                    <button type="button" class="math-key function-key" data-insert="\log(#@)">log</button>
+                    <button type="button" class="math-key function-key" data-insert="\sqrt[#?]{#@}" aria-label="Корень n-й степени">ⁿ√</button>
+                    <button type="button" class="math-key function-key" data-insert="#@^{#?}" aria-label="Любая степень">xⁿ</button>
+                    <button type="button" class="math-key function-key" data-insert="\left|#@\right|" aria-label="Модуль">|x|</button>
+                    <button type="button" class="math-key function-key" data-insert=";" aria-label="Разделитель системы">;</button>
+                  </div>
+                </div>
+                <div class="keyboard-page" id="lettersPanel" role="tabpanel" aria-labelledby="lettersTab" hidden>
+                  <div class="keypad-letters">
+                    <button type="button" class="math-key key-variable" data-letter="a" data-insert="a">a</button><button type="button" class="math-key key-variable" data-letter="b" data-insert="b">b</button><button type="button" class="math-key key-variable" data-letter="c" data-insert="c">c</button><button type="button" class="math-key key-variable" data-letter="d" data-insert="d">d</button><button type="button" class="math-key key-variable" data-letter="e" data-insert="e">e</button>
+                    <button type="button" class="math-key key-variable" data-letter="f" data-insert="f">f</button><button type="button" class="math-key key-variable" data-letter="g" data-insert="g">g</button><button type="button" class="math-key key-variable" data-letter="h" data-insert="h">h</button><button type="button" class="math-key key-variable" data-letter="i" data-insert="i">i</button><button type="button" class="math-key key-variable" data-letter="j" data-insert="j">j</button>
+                    <button type="button" class="math-key key-variable" data-letter="k" data-insert="k">k</button><button type="button" class="math-key key-variable" data-letter="l" data-insert="l">l</button><button type="button" class="math-key key-variable" data-letter="m" data-insert="m">m</button><button type="button" class="math-key key-variable" data-letter="n" data-insert="n">n</button><button type="button" class="math-key key-variable" data-letter="o" data-insert="o">o</button>
+                    <button type="button" class="math-key key-variable" data-letter="p" data-insert="p">p</button><button type="button" class="math-key key-variable" data-letter="q" data-insert="q">q</button><button type="button" class="math-key key-variable" data-letter="r" data-insert="r">r</button><button type="button" class="math-key key-variable" data-letter="s" data-insert="s">s</button><button type="button" class="math-key key-variable" data-letter="t" data-insert="t">t</button>
+                    <button type="button" class="math-key key-variable" data-letter="u" data-insert="u">u</button><button type="button" class="math-key key-variable" data-letter="v" data-insert="v">v</button><button type="button" class="math-key key-variable" data-letter="w" data-insert="w">w</button><button type="button" class="math-key key-variable" data-letter="x" data-insert="x">x</button><button type="button" class="math-key key-variable" data-letter="y" data-insert="y">y</button>
+                    <button type="button" class="math-key key-variable" data-letter="z" data-insert="z">z</button><button type="button" class="math-key key-operator" data-action="toggle-case" aria-label="Переключить регистр">⇧</button><button type="button" class="math-key key-operator" data-insert="=">=</button><button type="button" class="math-key key-operator" data-insert="+">+</button><button type="button" class="math-key key-operator" data-insert="-">−</button>
+                    <button type="button" class="math-key key-operator" data-insert="\times">×</button><button type="button" class="math-key key-operator" data-insert="\div">÷</button><button type="button" class="math-key key-bracket" data-insert="(">(</button><button type="button" class="math-key key-bracket" data-insert=")">)</button><button type="button" class="math-key key-utility" data-action="backspace" aria-label="Удалить символ">⌫</button>
+                  </div>
+                  <div class="keyboard-functions keyboard-letter-functions">
+                    <button type="button" class="math-key function-key" data-insert="#@^{#?}" aria-label="Любая степень">xⁿ</button><button type="button" class="math-key function-key" data-insert="#@_{#?}" aria-label="Индекс">xₙ</button><button type="button" class="math-key function-key" data-insert="\frac{#?}{#?}" aria-label="Дробь">a⁄b</button><button type="button" class="math-key function-key" data-insert="\sqrt{#@}">√</button><button type="button" class="math-key function-key" data-insert="\pi">π</button><button type="button" class="math-key function-key" data-insert="\left|#@\right|">|x|</button>
+                  </div>
+                  <p class="keyboard-note">Можно использовать любые латинские переменные. Регистр букв различается: a и A — разные переменные.</p>
+                </div>
+                <div class="keyboard-page" id="symbolsPanel" role="tabpanel" aria-labelledby="symbolsTab" hidden>
+                  <div class="keyboard-section-label">Неравенства и множества</div>
+                  <div class="keyboard-functions keyboard-symbol-functions">
+                    <button type="button" class="math-key function-key" data-insert="&lt;">&lt;</button>
+                    <button type="button" class="math-key function-key" data-insert="≤">≤</button>
+                    <button type="button" class="math-key function-key" data-insert="&gt;">&gt;</button>
+                    <button type="button" class="math-key function-key" data-insert="≥">≥</button>
+                    <button type="button" class="math-key function-key" data-insert="≠">≠</button>
+                    <button type="button" class="math-key function-key" data-insert="∈">∈</button>
+                    <button type="button" class="math-key function-key" data-insert="[">[</button>
+                    <button type="button" class="math-key function-key" data-insert="]">]</button>
+                    <button type="button" class="math-key function-key" data-insert="(">(</button>
+                    <button type="button" class="math-key function-key" data-insert=")">)</button>
+                    <button type="button" class="math-key function-key" data-insert=";">;</button>
+                    <button type="button" class="math-key function-key" data-insert="π">π</button>
+                    <button type="button" class="math-key function-key" data-insert="2π">2π</button>
+                    <button type="button" class="math-key function-key" data-insert="∞">∞</button>
+                    <button type="button" class="math-key function-key" data-insert="-∞">−∞</button>
+                  </div>
+                  <div class="keyboard-section-label">Готовые ограничения промежутка</div>
+                  <div class="keyboard-functions keyboard-interval-templates">
+                    <button type="button" class="math-key function-key interval-template-key" data-action="insert-interval" data-template="x∈[0;2π]">x∈[0;2π]</button>
+                    <button type="button" class="math-key function-key interval-template-key" data-action="insert-interval" data-template="x∈[-π;π]">x∈[−π;π]</button>
+                    <button type="button" class="math-key function-key interval-template-key" data-action="insert-interval" data-template="x∈[0;π]">x∈[0;π]</button>
+                    <button type="button" class="math-key function-key interval-template-key" data-action="insert-interval" data-template="x∈(-∞;0]">x∈(−∞;0]</button>
+                  </div>
+                  <p class="keyboard-note">Нажми шаблон, чтобы добавить ограничение отдельной строкой после уравнения. Квадратные скобки включают границу, круглые — исключают.</p>
+                </div>
+                <div class="keyboard-page" id="functionsPanel" role="tabpanel" aria-labelledby="functionsTab" hidden>
+                  <div class="keyboard-section-label">Тригонометрические функции</div>
+                  <div class="keyboard-functions keyboard-function-grid">
+                    <button type="button" class="math-key function-key" data-insert="sin(#@)">sin</button>
+                    <button type="button" class="math-key function-key" data-insert="cos(#@)">cos</button>
+                    <button type="button" class="math-key function-key" data-insert="tg(#@)">tg</button>
+                    <button type="button" class="math-key function-key" data-insert="ctg(#@)">ctg</button>
+                    <button type="button" class="math-key function-key" data-insert="arcsin(#@)">arcsin</button>
+                    <button type="button" class="math-key function-key" data-insert="arccos(#@)">arccos</button>
+                    <button type="button" class="math-key function-key" data-insert="arctg(#@)">arctg</button>
+                    <button type="button" class="math-key function-key" data-insert="log(#@)">log</button>
+                    <button type="button" class="math-key function-key" data-insert="ln(#@)">ln</button>
+                    <button type="button" class="math-key function-key" data-insert="exp(#@)">eˣ</button>
+                    <button type="button" class="math-key function-key" data-insert="sqrt(#@)">√</button>
+                    <button type="button" class="math-key function-key" data-insert="abs(#@)">|x|</button>
+                  </div>
+                  <div class="keyboard-section-label">Запись функции</div>
+                  <div class="keyboard-functions keyboard-graph-templates">
+                    <button type="button" class="math-key function-key" data-insert="y=">y=</button>
+                    <button type="button" class="math-key function-key" data-insert="f(x)=">f(x)=</button>
+                    <button type="button" class="math-key function-key" data-insert="x=">x=</button>
+                  </div>
+                  <p class="keyboard-note">Кнопки помогают вводить функции и обратные тригонометрические функции. Запись y= и f(x)= предусмотрена для ввода; построение графиков в этой версии пока не реализовано.</p>
+                </div>
+                <div class="keyboard-actions">
+                  <button id="solveBtn" class="keyboard-solve" type="button" disabled><span>Решить</span><span aria-hidden="true">→</span></button>
+                  <div class="keyboard-bottom"><span class="input-hint">Ctrl + Enter — решить</span><div class="keyboard-bottom-actions"><button id="newlineBtn" class="keyboard-newline" type="button" aria-label="Вставить перенос строки">↵ Новая строка</button><button id="clearBtn" class="keyboard-clear" type="button">Очистить ввод</button></div></div>
+                </div>
+              </section>
+            </section>
+
+            <section id="welcomeNote" class="welcome-note panel">
+              <div class="welcome-icon">✧</div>
+              <strong>Здесь появится решение задачи</strong>
+              <p>Введи пример или уравнение и нажми «Решить».</p>
+              <div class="welcome-tip"><span aria-hidden="true">✧</span><div><b>Совет</b><p>Можно решать выражения, уравнения, неравенства и системы.</p></div></div>
+</section>
+          </section>
+
+          <section class="result-column" aria-label="Результат решения">
+            <section id="resultArea" class="results" hidden>
+              <article class="answer-card panel">
+                <div class="answer-head"><div class="answer-label"><span class="answer-dot">✓</span>Ответ</div><button id="copyBtn" class="copy-btn" type="button" aria-label="Скопировать ответ" title="Скопировать ответ">▢</button></div>
+                <div id="answerText" class="answer-text">—</div>
+              </article>
+              <section class="verify-card panel">
+                <label for="userAnswer">ПРОВЕРИТЬ МОЙ ОТВЕТ</label>
+                <div class="verify-row"><input id="userAnswer" type="text" placeholder="Например: 4" autocomplete="off"><button id="verifyBtn" class="button button-secondary" type="button">Проверить</button></div>
+                <p id="verifyFeedback" class="verify-feedback" aria-live="polite"></p>
+              </section>
+              <section class="steps-panel panel">
+                <div class="steps-heading"><div class="steps-title"><span>💡</span><h2>Решение по шагам</h2></div><span id="stepCount" class="step-count"></span></div>
+                <div id="stepsList" class="steps-list"></div>
+                <button id="explainBasicBtn" class="button button-secondary explain-basic" type="button" disabled>Обычное объяснение</button>
+              </section>
+              <section class="clarify-bar panel">
+                <div class="clarify-copy"><strong>Нужно подробнее?</strong><span>Выбери шаг или получи подробный разбор с ИИ.</span></div>
+                <div class="clarify-actions"><button id="clarifyBtn" class="button button-secondary" type="button" disabled>Объяснить выбранный шаг</button><button id="explainAllBtn" class="button button-primary" type="button" disabled>Объяснить с ИИ</button></div>
+                <div class="ai-usage-row"><span id="aiQuota" class="ai-quota" aria-live="polite">Осталось ИИ-объяснений: 20 из 20</span></div>
+              </section>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <section id="historyPage" class="page-view history-page" data-page="history" hidden>
+        <section class="history-panel panel" aria-label="История решений" id="historySection">
+          <div class="history-heading"><div><div class="eyebrow">ТВОИ ЗАДАЧИ</div><h2>История решений</h2><p>Здесь хранятся последние решённые задачи на этом устройстве.</p><button id="historyBackBtn" class="button button-secondary history-back" type="button">← Вернуться к решению</button></div><button id="clearHistoryBtn" class="button button-quiet" type="button">Очистить историю</button></div>
+          <div id="historyList" class="history-list"><p class="history-empty">Здесь появятся решённые задачи.</p></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="app-footer"><span id="engineStatus" class="status"><i></i><span>Подготовка вычислителя…</span></span><span id="networkNote">Вычисления выполняются на устройстве</span></footer>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Нижняя навигация">
+    <button class="mobile-nav-item active" type="button" data-nav="solve"><span>▦</span><small>Решить</small></button>
+    <button class="mobile-nav-item" type="button" data-nav="history"><span>◷</span><small>История</small></button>
+    
+  </nav>
+
+  <div id="clarifyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close="1"></div>
+    <section class="modal-card panel">
+      <button id="closeModal" class="modal-close" type="button" aria-label="Закрыть">×</button>
+      <div class="eyebrow">ДОПОЛНИТЕЛЬНОЕ ОБЪЯСНЕНИЕ</div>
+      <h2 id="modalTitle">Уточнение шага</h2>
+      <div id="modalBody" class="modal-body"></div>
+      <p id="aiNotice" class="ai-notice">ИИ объясняет решение; математический ответ вычисляет SymPy.</p>
+      <button id="modalDone" class="button button-primary modal-done" type="button">Понятно</button>
+    </section>
+  </div>
+
+  <div id="settingsModal" class="modal settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-settings-close="1"></div>
+    <section class="settings-card panel">
+      <div class="settings-header"><div><div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h2 id="settingsTitle">Настройки</h2></div><button id="closeSettings" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
+      <section class="settings-section">
+        <h3>Оформление</h3>
+        <p>Выбери тему приложения. Системная тема повторяет настройки устройства.</p>
+        <div class="theme-options" role="group" aria-label="Тема приложения">
+          <button class="theme-option" type="button" data-theme-choice="system"><span class="theme-preview theme-preview-system">◐</span><span>Системная</span></button>
+          <button class="theme-option" type="button" data-theme-choice="light"><span class="theme-preview theme-preview-light">☀</span><span>Светлая</span></button>
+          <button class="theme-option" type="button" data-theme-choice="dark"><span class="theme-preview theme-preview-dark">☾</span><span>Тёмная</span></button>
+        </div>
+      </section>
+      <div class="settings-footer"><span id="settingsEngineNote">Настройки оформления сохраняются на этом устройстве.</span><button id="settingsDone" class="button button-primary" type="button">Готово</button></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script defer src="app.js?v=66"></script>
+</body>
+</html>
